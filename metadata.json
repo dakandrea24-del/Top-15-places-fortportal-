@@ -1,0 +1,6 @@
+{
+  "name": "Fort Portal City Top 15 Christmas Places 2026",
+  "description": "Discover Fort Portal City's top 15 lodges, restaurants, salons, boutiques, and Christmas 2026 events by DAK Digital Business Solutions.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'dakandrea24@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminUser(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && data.uid is string && data.uid == adminId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'Hotels & Lodges',
+        'Restaurants',
+        'Salons & Beauty',
+        'Boutiques & Gifts',
+        'Attractions & Markets',
+        'Bakeries & Cakes',
+        'Events & Catering',
+        'Car Hire & Safaris',
+        'Supermarkets & Liquor',
+        'Photographers & Studios'
+      ];
+    }
+
+    function isValidTier(tier, price) {
+      return (tier == 'standard' && price == 100000)
+        || (tier == 'gold' && price == 250000)
+        || (tier == 'sponsor' && price == 500000);
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'businessName', 'slug', 'category', 'neighborhood',
+          'christmasOffer', 'whatsapp', 'tier', 'tierPriceUgx', 'status',
+          'rank', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'businessName', 'slug', 'category', 'neighborhood',
+          'christmasOffer', 'whatsapp', 'phone', 'tier', 'tierPriceUgx',
+          'paymentReference', 'status', 'rank', 'seoTitle', 'seoDescription',
+          'description', 'openingHours', 'amenities', 'imageUrl', 'galleryUrls',
+          'featuredAtHero', 'websiteUrl', 'videoUrl', 'socialHandle',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.category is string && isValidCategory(data.category)
+        && data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 100
+        && data.christmasOffer is string && data.christmasOffer.size() >= 3 && data.christmasOffer.size() <= 180
+        && data.whatsapp is string && data.whatsapp.size() >= 7 && data.whatsapp.size() <= 30
+        && (!('phone' in data) || (data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30))
+        && data.tier is string && data.tierPriceUgx is int && isValidTier(data.tier, data.tierPriceUgx)
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 120))
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && data.rank is int && data.rank >= 1 && data.rank <= 100
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 100))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 200))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('openingHours' in data) || (data.openingHours is string && data.openingHours.size() <= 160))
+        && (!('amenities' in data) || (
+          data.amenities is list
+          && data.amenities.size() >= 1
+          && data.amenities.size() <= 10
+          && data.amenities[0] is string
+          && data.amenities[0].size() <= 60
+        ))
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+        && (!('galleryUrls' in data) || (
+          data.galleryUrls is list
+          && data.galleryUrls.size() >= 1
+          && data.galleryUrls.size() <= 6
+          && data.galleryUrls[0] is string
+          && data.galleryUrls[0].size() <= 500
+        ))
+        && (!('featuredAtHero' in data) || data.featuredAtHero is bool)
+        && (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 500))
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 500))
+        && (!('socialHandle' in data) || (data.socialHandle is string && data.socialHandle.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'placeId', 'placeName', 'guestName',
+          'partySize', 'visitDate', 'channel', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'placeId', 'placeName', 'guestName',
+          'partySize', 'visitDate', 'channel', 'createdAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.placeId is string && data.placeId.size() >= 1 && data.placeId.size() <= 128
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 140
+        && data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 80
+        && data.partySize is int && data.partySize >= 1 && data.partySize <= 50
+        && data.visitDate is string && data.visitDate.size() >= 8 && data.visitDate.size() <= 20
+        && data.channel is string && data.channel in ['whatsapp', 'call']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVenuePhoto(data) {
+      return data.keys().hasAll(['ownerUid', 'dataUrl', 'mimeType', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'dataUrl', 'mimeType', 'createdAt'])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.mimeType is string && data.mimeType in ['image/jpeg', 'image/webp', 'image/png']
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 30
+        && data.dataUrl.size() <= 220000
+        && data.dataUrl.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$')
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId) && (
+        existing().status == 'approved'
+        || isAdmin()
+        || (isVerifiedUser() && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if resource.data.status == 'approved'
+        || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid)
+        || isBootstrappedAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().ownerUid == request.auth.uid
+            && incoming().status == 'pending'
+            && !('featuredAtHero' in incoming())
+          )
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && existing().status != 'rejected'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'businessName', 'slug', 'neighborhood', 'christmasOffer',
+              'whatsapp', 'phone', 'paymentReference', 'seoTitle',
+              'seoDescription', 'description', 'openingHours',
+              'amenities', 'imageUrl', 'galleryUrls',
+              'websiteUrl', 'videoUrl', 'socialHandle', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(listingId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (
+        isAdmin()
+        || (isVerifiedUser() && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if (isVerifiedUser() && resource.data.ownerUid == request.auth.uid) || isBootstrappedAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    match /venuePhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(photoId)
+        && isValidVenuePhoto(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(photoId) && (
+        isAdmin()
+        || (isVerifiedUser() && existing().ownerUid == request.auth.uid)
+      );
+    }
+  }
+}

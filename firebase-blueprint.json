@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized DAK Digital administrator allowed to approve paid listings and manage rankings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "BusinessListing": {
+      "title": "BusinessListing",
+      "description": "Paid or featured business listing in the Fort Portal City Top 15 Christmas Places 2026 directory.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Hotels & Lodges",
+            "Restaurants",
+            "Salons & Beauty",
+            "Boutiques & Gifts",
+            "Attractions & Markets",
+            "Bakeries & Cakes",
+            "Events & Catering",
+            "Car Hire & Safaris",
+            "Supermarkets & Liquor",
+            "Photographers & Studios"
+          ]
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "christmasOffer": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["standard", "gold", "sponsor"]
+        },
+        "tierPriceUgx": {
+          "type": "integer"
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "openingHours": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "amenities": {
+          "type": "array",
+          "description": "Up to 10 highlight amenities for the paid venue."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "galleryUrls": {
+          "type": "array",
+          "description": "Up to 6 gallery photo URLs for the paid venue."
+        },
+        "featuredAtHero": {
+          "type": "boolean",
+          "description": "When true, displays the business in the top Hero Featured showcase."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "socialHandle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "businessName",
+        "slug",
+        "category",
+        "neighborhood",
+        "christmasOffer",
+        "whatsapp",
+        "tier",
+        "tierPriceUgx",
+        "status",
+        "rank",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingInquiry": {
+      "title": "BookingInquiry",
+      "description": "Authenticated visitor WhatsApp or reservation inquiry record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "placeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "placeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "partySize": {
+          "type": "integer"
+        },
+        "visitDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp", "call"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "placeId", "placeName", "guestName", "partySize", "visitDate", "channel", "createdAt"]
+    },
+    "VenuePhoto": {
+      "title": "VenuePhoto",
+      "description": "Compressed gallery or cover image uploaded from a device for a paid business listing.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 220000
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/webp", "image/png"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "dataUrl", "mimeType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "DAK Digital administrator documents."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/BusinessListing" },
+      "description": "Paid and featured Fort Portal City Christmas 2026 business listings."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/BookingInquiry" },
+      "description": "Booking inquiries tied to authenticated visitors."
+    },
+    "/venuePhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/VenuePhoto" },
+      "description": "Compressed venue cover and gallery photos uploaded from user device galleries."
+    }
+  }
+}
